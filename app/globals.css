@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+:root {
+  /* Base surfaces — deep pine-black, not pure black (ledger leather, not "AI dark mode") */
+  --background: #0d1b13;
+  --background-elevated: #142a1d;
+  --background-elevated-2: #1a3324;
+
+  /* Paper surface — for cards that should feel like a ledger page */
+  --paper: #f3eedd;
+  --paper-ink: #16241a;
+  --paper-muted: #5c6b5f;
+
+  /* Text on dark */
+  --foreground: #f3eedd;
+  --muted: #9fb6a5;
+  --muted-2: #6d8579;
+
+  /* Money green — desaturated bill green, not neon */
+  --money-900: #10301d;
+  --money-700: #1f5c37;
+  --money-600: #2e7d4f;
+  --money-500: #3f9a63;
+  --money-400: #6bc48c;
+  --money-300: #a3e0bc;
+
+  /* Gold foil — reserved for value/stat callouts only */
+  --gold-600: #a5811e;
+  --gold-500: #c9a227;
+  --gold-400: #e0bf4f;
+  --gold-100: #f5e9c2;
+
+  /* Semantic */
+  --border: #22392a;
+  --border-strong: #33553e;
+  --success: var(--money-400);
+  --focus-ring: var(--gold-400);
+
+  --radius: 0.875rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-elevated: var(--background-elevated);
+  --color-background-elevated-2: var(--background-elevated-2);
+
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-muted: var(--paper-muted);
+
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+
+  --color-money-900: var(--money-900);
+  --color-money-700: var(--money-700);
+  --color-money-600: var(--money-600);
+  --color-money-500: var(--money-500);
+  --color-money-400: var(--money-400);
+  --color-money-300: var(--money-300);
+
+  --color-gold-600: var(--gold-600);
+  --color-gold-500: var(--gold-500);
+  --color-gold-400: var(--gold-400);
+  --color-gold-100: var(--gold-100);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+
+  --radius-md: var(--radius);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+::selection {
+  background: var(--gold-500);
+  color: var(--paper-ink);
+}
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Signature texture: currency guilloché lines ---------- */
+/* Faint engraved-line pattern, used once as a background layer — not repeated everywhere */
+.bg-ledger {
+  position: relative;
+  isolation: isolate;
+}
+
+.bg-ledger::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    repeating-linear-gradient(
+      115deg,
+      color-mix(in oklab, var(--money-500) 10%, transparent) 0px,
+      color-mix(in oklab, var(--money-500) 10%, transparent) 1px,
+      transparent 1px,
+      transparent 26px
+    ),
+    repeating-linear-gradient(
+      25deg,
+      color-mix(in oklab, var(--gold-500) 6%, transparent) 0px,
+      color-mix(in oklab, var(--gold-500) 6%, transparent) 1px,
+      transparent 1px,
+      transparent 34px
+    );
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+}
+
+/* Ambient wealth glow — the one bold gesture, used once behind the hero */
+.money-glow::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 60%;
+  z-index: -1;
+  background:
+    radial-gradient(45% 60% at 30% 20%, color-mix(in oklab, var(--money-500) 35%, transparent), transparent 70%),
+    radial-gradient(35% 50% at 75% 10%, color-mix(in oklab, var(--gold-500) 25%, transparent), transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+/* ---------- Reusable primitives (kept generic, class-based, low specificity) ---------- */
+
+.card-paper {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in oklab, var(--paper-ink) 10%, transparent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px -10px rgba(0, 0, 0, 0.35);
+}
+
+.card-dark {
+  background: var(--background-elevated);
+  color: var(--foreground);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  color: var(--paper-ink);
+  background: linear-gradient(135deg, var(--money-400), var(--money-500) 55%, var(--gold-500));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 20px -8px color-mix(in oklab, var(--money-500) 60%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 12px 26px -8px color-mix(in oklab, var(--money-500) 65%, transparent);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  color: var(--foreground);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--background-elevated);
+  border-color: var(--money-500);
+}
+
+.badge-money {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--money-300);
+  background: color-mix(in oklab, var(--money-500) 16%, transparent);
+  border: 1px solid color-mix(in oklab, var(--money-500) 35%, transparent);
+}
+
+.text-gradient-money {
+  background: linear-gradient(100deg, var(--money-300), var(--gold-400) 60%, var(--gold-500));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Ledger-style dashed divider — legitimate here because the process IS sequential steps */
+.divider-ledger {
+  border: none;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.stat-number {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-400);
+  font-weight: 600;
+}
+
+.input-field {
+  width: 100%;
+  border-radius: 0.625rem;
+  background: var(--background-elevated);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  padding: 0.75rem 1rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-field::placeholder {
+  color: var(--muted-2);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--money-500);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--money-500) 25%, transparent);
+}
